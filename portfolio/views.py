@@ -28,7 +28,6 @@ class DashboardView(LoginRequiredMixin, TemplateView):
             real_github_username = social_account.extra_data.get('login')
             if profile.github_username != real_github_username:
                 cache.delete(f"gh_analytics_{profile.github_username}")
-                
                 profile.github_username = real_github_username
                 profile.save()
         except SocialAccount.DoesNotExist:
@@ -36,7 +35,7 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         analytics = GitHubService.fetch_github_analytics(self.request.user, profile.github_username)
         context['profile'] = profile
         context['analytics'] = analytics
-        context['featuredrepos'] = profile.featuredrepos.all()
+        context['featured_repo_ids'] = list(profile.featuredrepos.values_list('github_id', flat=True))
         return context
         
 class ToggleFeaturedRepoView(LoginRequiredMixin, View):
