@@ -6,6 +6,8 @@ from django.views.generic import TemplateView, DetailView, View
 from django.contrib.auth.mixins import LoginRequiredMixin
 from .models import Profile, FeaturedRepository
 from .services import GitHubService
+from allauth.socialaccount.models import SocialAccount
+from django.core.cache import cache
 
 class HomeView(TemplateView):
         template_name = 'portfolio/home.html'
@@ -16,20 +18,26 @@ class HomeView(TemplateView):
                 return super().dispatch(request, *args, **kwargs)
 
 class DashboardView(LoginRequiredMixin, TemplateView):
-        template_name = "portfolio/dashboard.html"
+    template_name = "portfolio/dashboard.html"
 
-        def get_context_data(self, **kwargs):
-                context = super().get_context_data(**kwargs)
-                profile, created = Profile.objects.get_or_create(
-                        user = self.request.user,
-                        defaults={'github_username': self.request.user.username}
-                )
-                analytics = GitHubService.fetch_github_analytics(self.request.user, profile.github_username)
-
-                context['profile'] = profile
-                context['analytics'] = analytics
-                context['featuredrepos'] = profile.featuredrepos.all()
-                return context
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        profile, created = Profile.objects.get_or_create(user=self.request.user)
+        try:
+            social_account = SocialAccount.objects.get(user=self.request.user, provider='github')
+            real_github_username = social_account.extra_data.get('login')
+            if profile.github_username != real_github_username:
+                cache.delete(f"gh_analytics_{profile.github_username}")
+                
+                profile.github_username = real_github_username
+                profile.save()
+        except SocialAccount.DoesNotExist:
+            pass
+        analytics = GitHubService.fetch_github_analytics(self.request.user, profile.github_username)
+        context['profile'] = profile
+        context['analytics'] = analytics
+        context['featuredrepos'] = profile.featuredrepos.all()
+        return context
         
 class ToggleFeaturedRepoView(LoginRequiredMixin, View):
     def post(self, request, *args, **kwargs):
