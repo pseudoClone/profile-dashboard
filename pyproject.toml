@@ -1,7 +1,7 @@
 [project]
 name = "github-stats-django"
 version = "0.1.0"
-description = "Add your description here"
+description = "Projects overview and dashboard for GitHub users"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
