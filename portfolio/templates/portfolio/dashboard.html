@@ -53,13 +53,16 @@
                                                 <input type="hidden" name="repo_lang" value="{{ r.lang }}">
                                                 <input type="hidden" name="repo_url" value="{{ r.url }}">
                                                 <input type="hidden" name="repo_desc" value="{{ r.desc }}">
-
                                                 <button type="submit"
-                                                        class="text-sm px-4 py-2 rounded-lg font-medium shadow-sm transition border bg-blue-50 hover:bg-blue-100 border-blue-200 text-blue-700">
-                                                        Toggle Status
+                                                        class="text-sm px-4 py-2 rounded-lg font-medium shadow-sm transition border {% if r.id in featured_repo_ids %}bg-red-50 hover:bg-red-100 border-red-200 text-red-700{% else %}bg-blue-50 hover:bg-blue-100 border-blue-200 text-blue-700{% endif %}">
+                                                        {% if r.id in featured_repo_ids %}Unpin Repository{% else %}Pin
+                                                        Repository{% endif %}
                                                 </button>
                                         </form>
                                 </div>
+                                {% empty %}
+                                <p class="text-gray-500 py-4">No public, non-forked repositories discovered on this
+                                        account.</p>
                                 {% endfor %}
                         </div>
                 </div>
