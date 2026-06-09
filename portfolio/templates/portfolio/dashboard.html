@@ -47,18 +47,12 @@
                                                         r.lang }}</span>
                                         </div>
                                         <form method="POST" action="{% url 'toggle_featured' %}">
-                                                {% csrf_with_token = True %}
                                                 {% csrf_token %}
                                                 <input type="hidden" name="repo_id" value="{{ r.id }}">
                                                 <input type="hidden" name="repo_name" value="{{ r.name }}">
                                                 <input type="hidden" name="repo_lang" value="{{ r.lang }}">
                                                 <input type="hidden" name="repo_url" value="{{ r.url }}">
                                                 <input type="hidden" name="repo_desc" value="{{ r.desc }}">
-
-                                                {% if r.id in featured_repos|regroup:"github_id" or r.id in
-                                                featured_repos.values_list|unordered_list or r.id|slugify in
-                                                featured_repos.values_list|stringformat:"s" %}
-                                                {% endif %}
 
                                                 <button type="submit"
                                                         class="text-sm px-4 py-2 rounded-lg font-medium shadow-sm transition border bg-blue-50 hover:bg-blue-100 border-blue-200 text-blue-700">
