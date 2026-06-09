@@ -11,16 +11,17 @@
 <body class="bg-gray-50 text-gray-900 min-h-screen font-sans">
         <div class="max-w-4xl mx-auto py-12 px-4">
                 <header class="text-center mb-12">
-                        <h1 class="text-4xl font-extrabold text-gray-900">@{{ profile.github_username }}</h1>
-                        <p class="text-lg text-gray-600 mt-2">Professional Analytical Developer Portfolio</p>
-                        <div class="w-24 h-1 mx-auto mt-4 rounded" style="background-color: #30ff21;"></div>
+                        <h1 class="text-4xl font-extrabold text-gray-900 hover:underline"><a
+                                        href="https://github.com/{{ profile.github_username }}">
+                                        {{ profile.github_username }}</a></h1>
+                        <p class="text-lg text-gray-600 mt-2">Analytical Developer Portfolio</p>
                 </header>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                        <div
-                                class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col justify-center items-center">
-                                <h3 class="text-sm font-bold text-gray-500 uppercase tracking-wide mb-4">Core Ecosystem
-                                        Breakdown</h3>
+                        <div class="bg-white p-6 rounded-2xl 
+                                shadow-sm border border-gray-100 flex flex-col justify-center items-center">
+                                <h3 class="text-sm font-bold 
+                                text-gray-700 uppercase tracking-wide mb-4">Core Tech Used</h3>
                                 <div class="w-full">
                                         <canvas id="languagesChart"></canvas>
                                 </div>
@@ -30,19 +31,15 @@
                                 <h3 class="text-lg font-bold text-gray-800">Featured System Foundations</h3>
                                 <div class="grid grid-cols-1 gap-4">
                                         {% for repo in featuredrepos %}
-                                        <div
-                                                class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:border-blue-500 transition">
-                                                <div class="flex justify-between items-start">
+                                        <div class="bg-yellow-50 p-10 rounded-xl shadow-sm border-2 border-gray-100">
+                                                <div class="flex justify-around items-start">
                                                         <h4 class="text-xl font-bold text-gray-900">
                                                                 <a href="{{ repo.html_url }}" target="_blank"
                                                                         class="hover:text-blue-600 transition">
                                                                         {{ repo.name }}
                                                                 </a>
                                                         </h4>
-                                                        <span
-                                                                class="bg-blue-50 text-blue-700 text-xs px-2.5 py-1 rounded-full font-semibold">
-                                                                {{ repo.primary_language }}
-                                                        </span>
+
 
                                                         <h4 class="text-xl font-bold text-gray-900">
                                                                 <a href="{{ repo.html_url }}" target="_blank"
@@ -50,10 +47,10 @@
                                                                         {{ repo.repo_name }} </a>
                                                         </h4>
                                                         <span
-                                                                class="bg-blue-50 text-blue-700 text-xs px-2.5 py-1 rounded-full font-semibold">
+                                                                class="bg-green-50 text-red-700 text-xs px-2 py-1 rounded-full font-bold">
                                                                 {{ repo.language }} </span>
                                                 </div>
-                                                <p class="text-gray-600 mt-2 text-sm">{{ repo.description }}</p>
+                                                <p class="text-gray-800 mt-2 text-sm">{{ repo.description }}</p>
                                         </div>
                                         {% empty %}
                                         <p class="text-gray-400 italic">No pinned projects specified yet.</p>
@@ -67,20 +64,60 @@
 
         <script>
                 const ctx = document.getElementById('languagesChart').getContext('2d');
-                const langData = JSON.parse(document.getElementById('languages-data').textContent || '{}');
+                const langData = JSON.parse(
+                        document.getElementById('languages-data').textContent || '{}'
+                );
+
                 if (Object.keys(langData).length === 0) {
                         ctx.font = "14px sans-serif";
                         ctx.fillStyle = "#9CA3AF";
                         ctx.textAlign = "center";
                         ctx.fillText("No language telemetry available", 150, 75);
                 } else {
+                        const labels = Object.keys(langData);
+
+                        const colorPalette = [
+                                '#FF6B6B',
+                                '#4ECDC4',
+                                '#FFE66D',
+                                '#1A535C',
+                                '#FF9F1C',
+                                '#6A4C93',
+                                '#2EC4B6',
+                                '#E71D36',
+                                '#3A86FF',
+                                '#8338EC',
+                                '#FB5607',
+                                '#06D6A0',
+                                '#EF476F',
+                                '#118AB2',
+                                '#073B4C',
+                                '#8AC926',
+                                '#FF595E',
+                                '#1982C4',
+                                '#6A994E',
+                                '#C1121F',
+                        ];
+
+                        const colors = labels.map((_, index) => {
+                                if (index < colorPalette.length) {
+                                        return colorPalette[index];
+                                }
+
+                                const hue = (index * 137.508) % 360;
+                                const saturation = index % 2 ? 85 : 65;
+                                const lightness = index % 2 ? 45 : 60;
+
+                                return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+                        });
+
                         new Chart(ctx, {
                                 type: 'doughnut',
                                 data: {
-                                        labels: Object.keys(langData),
+                                        labels: labels,
                                         datasets: [{
                                                 data: Object.values(langData),
-                                                backgroundColor: ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899', '#6B7280'],
+                                                backgroundColor: colors,
                                                 borderWidth: 0
                                         }]
                                 },
@@ -89,7 +126,12 @@
                                         plugins: {
                                                 legend: {
                                                         position: 'bottom',
-                                                        labels: { boxWidth: 12, font: { size: 11 } }
+                                                        labels: {
+                                                                boxWidth: 12,
+                                                                font: {
+                                                                        size: 11
+                                                                }
+                                                        }
                                                 }
                                         }
                                 }
