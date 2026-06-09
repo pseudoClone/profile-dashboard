@@ -7,7 +7,8 @@ from .models import Profile
 @receiver(post_save, sender=SocialAccount)
 def create_user_profile(sender, instance, created, **kwargs):
         if created and instance.provider == "github":
+                github_handle = instance.extra_data.get('login', instance.user.username)
                 Profile.objects.get_or_create(
                         user = instance.user,
-                        github_username = instance.uid
+                        defaults={'github_username': github_handle}
                 )
