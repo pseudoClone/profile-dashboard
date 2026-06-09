@@ -6,7 +6,6 @@
         <title>{{ profile.github_username }}'s Portfolio</title>
         <script src="https://cdn.tailwindcss.com"></script>
         <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-        <!-- Consult dashboard.html for why I used CDN -->
 </head>
 
 <body class="bg-gray-50 text-gray-900 min-h-screen font-sans">
@@ -14,8 +13,7 @@
                 <header class="text-center mb-12">
                         <h1 class="text-4xl font-extrabold text-gray-900">@{{ profile.github_username }}</h1>
                         <p class="text-lg text-gray-600 mt-2">Professional Analytical Developer Portfolio</p>
-                        <div class="w-24 h-1 mx-auto mt-4 rounded" style="background-color: {{ profile.theme_color }};">
-                        </div>
+                        <div class="w-24 h-1 mx-auto mt-4 rounded" style="background-color: #30ff21;"></div>
                 </header>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -32,18 +30,22 @@
                                 <h3 class="text-lg font-bold text-gray-800">Featured System Foundations</h3>
                                 <div class="grid grid-cols-1 gap-4">
                                         {% for repo in featured_repos %}
-                                        <a href="{{ repo.html_url }}" target="_blank"
-                                                class="block bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:border-blue-400 transition duration-200 group">
+                                        <div
+                                                class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:border-blue-500 transition">
                                                 <div class="flex justify-between items-start">
-                                                        <h4
-                                                                class="text-xl font-bold text-gray-900 group-hover:text-blue-600 transition">
-                                                                {{ repo.repo_name }}</h4>
+                                                        <h4 class="text-xl font-bold text-gray-900">
+                                                                <a href="{{ repo.html_url }}" target="_blank"
+                                                                        class="hover:text-blue-600 transition">
+                                                                        {{ repo.name }}
+                                                                </a>
+                                                        </h4>
                                                         <span
-                                                                class="bg-blue-50 text-blue-700 text-xs font-mono font-bold px-2.5 py-1 rounded-md">{{
-                                                                repo.language }}</span>
+                                                                class="bg-blue-50 text-blue-700 text-xs px-2.5 py-1 rounded-full font-semibold">
+                                                                {{ repo.primary_language }}
+                                                        </span>
                                                 </div>
                                                 <p class="text-gray-600 mt-2 text-sm">{{ repo.description }}</p>
-                                        </a>
+                                        </div>
                                         {% empty %}
                                         <p class="text-gray-400 italic">No pinned projects specified yet.</p>
                                         {% endfor %}
@@ -56,21 +58,33 @@
                 const ctx = document.getElementById('languagesChart').getContext('2d');
                 const langData = {% if analytics and analytics.languages %}{ { analytics.languages | safe } } {% else %} { } {% endif %};
 
-                new Chart(ctx, {
-                        type: 'doughnut',
-                        data: {
-                                labels: Object.keys(langData),
-                                datasets: [{
-                                        data: Object.values(langData),
-                                        backgroundColor: ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899', '#6B7280'],
-                                        borderWidth: 0
-                                }]
-                        },
-                        options: {
-                                responsive: true,
-                                plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
-                        }
-                });
+                if (Object.keys(langData).length === 0) {
+                        ctx.font = "14px sans-serif";
+                        ctx.fillStyle = "#9CA3AF";
+                        ctx.textAlign = "center";
+                        ctx.fillText("No language telemetry available", 150, 75);
+                } else {
+                        new Chart(ctx, {
+                                type: 'doughnut',
+                                data: {
+                                        labels: Object.keys(langData),
+                                        datasets: [{
+                                                data: Object.values(langData),
+                                                backgroundColor: ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899', '#6B7280'],
+                                                borderWidth: 0
+                                        }]
+                                },
+                                options: {
+                                        responsive: true,
+                                        plugins: {
+                                                legend: {
+                                                        position: 'bottom',
+                                                        labels: { boxWidth: 12, font: { size: 11 } }
+                                                }
+                                        }
+                                }
+                        });
+                }
         </script>
 </body>
 
