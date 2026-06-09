@@ -1,5 +1,7 @@
 # GitHub Dashboard and Projects
 
+<p align="center"><img src="./static/publicPort.png" alt="Description" width="850"></p>
+
 + For recreating this, clone the repo and run `uv sync` (Assuming you have uv in your machine)
 + Create a superuser as it comes in handy: `uv run manage.py createsuperuser`. Check out the admin panel and insert into tables some values.
 
