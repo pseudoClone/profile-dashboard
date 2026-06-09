@@ -19,7 +19,10 @@ class GitHubService:
                         return cached_data
 
                 token = cls.get_user_token(user=user) if user and user.is_authenticated else None
-                headers = {"Authorization": f"token{token}"} if token else {}
+                headers = {
+                        "User-Agent": "DevPulse-App-pseudoClone",
+                        "Accept": "application/vnd.github.v3+json"
+                }
 
                 url = f"https://api.github.com/users/{github_username}/repos?per_page=50&sort=updated"
 
