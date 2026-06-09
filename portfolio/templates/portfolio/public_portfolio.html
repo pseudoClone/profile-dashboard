@@ -63,10 +63,11 @@
                 </div>
         </div>
 
+        {{ analytics.languages|json_script:"languages-data" }}
+
         <script>
                 const ctx = document.getElementById('languagesChart').getContext('2d');
-                const langData = {% if analytics and analytics.languages %}{ { analytics.languages | safe } } {% else %} { } {% endif %};
-
+                const langData = JSON.parse(document.getElementById('languages-data').textContent || '{}');
                 if (Object.keys(langData).length === 0) {
                         ctx.font = "14px sans-serif";
                         ctx.fillStyle = "#9CA3AF";
