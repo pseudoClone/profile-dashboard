@@ -2,7 +2,7 @@ from django.db import models
 from django.contrib.auth.models import User
 
 class Profile(models.Model):
-        user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='protfolio_profile')
+        user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='portfolio_profile')
         github_username = models.CharField(max_length=255)
         bio_override = models.TextField(blank=True, help_text="Custom Bio if you don't want to use GitHub bio")
         is_public = models.BooleanField(default=True, help_text="Toggle whether your portfolio is visible")
