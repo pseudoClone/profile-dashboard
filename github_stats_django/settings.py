@@ -150,3 +150,10 @@ SOCIALACCOUNT_PROVIDERS = {
                 'VERIFIED_EMAIL': True
         }
 }
+
+CACHES = {
+        "default" : {
+                "BACKEND" : "django.core.cache.backends.db.DatabaseCache",
+                "LOCATION" : 'github_stats_django_cache_table',
+        }
+}
