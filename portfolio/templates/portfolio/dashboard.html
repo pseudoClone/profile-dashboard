@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+        <meta charset="UTF-8">
+        <title>Creator Dashboard</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 text-gray-800 min-h-screen p-6">
+        <div class="max-w-5xl mx-auto">
+                <header class="flex justify-between items-center mb-8 bg-white p-6 rounded-xl shadow-sm">
+                        <div>
+                                <h1 class="text-2xl font-bold">Welcome, {{ request.user.username }}</h1>
+                                <a href="{% url 'public_portfolio' username=profile.github_username %}"
+                                        class="text-blue-600 hover:underline text-sm" target="_blank">
+                                        View Live Profile: @{{ profile.github_username }}
+                                </a>
+                        </div>
+                        <a href="/accounts/logout/" class="text-gray-500 hover:text-red-500 text-sm font-medium">Log
+                                out</a>
+                </header>
+
+                {% if analytics %}
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                        <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-blue-500">
+                                <p class="text-gray-500 text-sm font-medium uppercase">Total Repositories</p>
+                                <p class="text-3xl font-bold mt-1">{{ analytics.total_repos }}</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-yellow-500">
+                                <p class="text-gray-500 text-sm font-medium uppercase">Total GitHub Stars</p>
+                                <p class="text-3xl font-bold mt-1">{{ analytics.total_stars }}</p>
+                        </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                        <h2 class="text-xl font-bold mb-4">Select Repositories to Feature (Max 6)</h2>
+                        <div class="divide-y divide-gray-200">
+                                {% for r in analytics.raw_repos_list %}
+                                <div class="py-4 flex justify-between items-center">
+                                        <div>
+                                                <p class="font-semibold text-gray-900">{{ r.name }}</p>
+                                                <p class="text-sm text-gray-500">{{ r.desc }}</p>
+                                                <span
+                                                        class="inline-block mt-1 bg-gray-100 text-gray-700 text-xs px-2 py-0.5 rounded font-mono">{{
+                                                        r.lang }}</span>
+                                        </div>
+                                        <form method="POST" action="{% url 'toggle_featured' %}">
+                                                {% csrf_with_token = True %}
+                                                {% csrf_token %}
+                                                <input type="hidden" name="repo_id" value="{{ r.id }}">
+                                                <input type="hidden" name="repo_name" value="{{ r.name }}">
+                                                <input type="hidden" name="repo_lang" value="{{ r.lang }}">
+                                                <input type="hidden" name="repo_url" value="{{ r.url }}">
+                                                <input type="hidden" name="repo_desc" value="{{ r.desc }}">
+
+                                                {% if r.id in featured_repos|regroup:"github_id" or r.id in
+                                                featured_repos.values_list|unordered_list or r.id|slugify in
+                                                featured_repos.values_list|stringformat:"s" %}
+                                                {% endif %}
+
+                                                <button type="submit"
+                                                        class="text-sm px-4 py-2 rounded-lg font-medium shadow-sm transition border bg-blue-50 hover:bg-blue-100 border-blue-200 text-blue-700">
+                                                        Toggle Status
+                                                </button>
+                                        </form>
+                                </div>
+                                {% endfor %}
+                        </div>
+                </div>
+                {% else %}
+                <p class="bg-red-50 text-red-700 p-4 rounded-lg">Failed to retrieve metadata properties from GitHub.
+                        Ensure your token configurations are active.</p>
+                {% endif %}
+        </div>
+</body>
+
+</html>
