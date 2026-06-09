@@ -43,6 +43,15 @@
                                                                 class="bg-blue-50 text-blue-700 text-xs px-2.5 py-1 rounded-full font-semibold">
                                                                 {{ repo.primary_language }}
                                                         </span>
+
+                                                        <h4 class="text-xl font-bold text-gray-900">
+                                                                <a href="{{ repo.html_url }}" target="_blank"
+                                                                        class="hover:text-blue-600 transition">
+                                                                        {{ repo.repo_name }} </a>
+                                                        </h4>
+                                                        <span
+                                                                class="bg-blue-50 text-blue-700 text-xs px-2.5 py-1 rounded-full font-semibold">
+                                                                {{ repo.language }} </span>
                                                 </div>
                                                 <p class="text-gray-600 mt-2 text-sm">{{ repo.description }}</p>
                                         </div>
