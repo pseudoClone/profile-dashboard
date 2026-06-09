@@ -1,5 +1,3 @@
-from typing import Any
-from django.http import HttpRequest
 from django.http.response import HttpResponse as HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.generic import TemplateView, DetailView, View
@@ -22,12 +20,13 @@ class DashboardView(LoginRequiredMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        profile, created = Profile.objects.get_or_create(user=self.request.user)
+        profile, created = Profile.objects.get_or_create(user=self.request.user)     
         try:
             social_account = SocialAccount.objects.get(user=self.request.user, provider='github')
             real_github_username = social_account.extra_data.get('login')
+            cache.delete(f"gh_analytics_{real_github_username}") # My suspicion is that aggressive caching is setting my old data
+            cache.delete(f"gh_analytics_{profile.github_username}")
             if profile.github_username != real_github_username:
-                cache.delete(f"gh_analytics_{profile.github_username}")
                 profile.github_username = real_github_username
                 profile.save()
         except SocialAccount.DoesNotExist:
