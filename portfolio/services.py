@@ -60,10 +60,10 @@ class GitHubService:
                         })
 
                 analytics = {
-                        'tota_repos': len(repo_list),
+                        'total_repos': len(repo_list),
                         'total_stars' : total_stars,
                         'languages' : language_dict,
-                        'raw_repo_list' : repo_list
+                        'raw_repos_list' : repo_list
                 }
 
                 cache.set(cache_key, analytics, timeout=7200) # Keep cache for 2 hours at least
