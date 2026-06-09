@@ -54,7 +54,7 @@
 
         <script>
                 const ctx = document.getElementById('languagesChart').getContext('2d');
-                const langData = {{ analytics.languages| safe |default: "{}" }};
+                const langData = {% if analytics and analytics.languages %}{ { analytics.languages | safe } } {% else %} { } {% endif %};
 
                 new Chart(ctx, {
                         type: 'doughnut',
