@@ -4,57 +4,87 @@
 <head>
         <meta charset="UTF-8">
         <title>{{ profile.github_username }}'s Portfolio</title>
+
         <script src="https://cdn.tailwindcss.com"></script>
         <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
-<body class="bg-gray-50 text-gray-900 min-h-screen font-sans">
-        <div class="max-w-4xl mx-auto py-12 px-4">
-                <header class="text-center mb-12">
-                        <h1 class="text-4xl font-extrabold text-gray-900 hover:underline"><a
-                                        href="https://github.com/{{ profile.github_username }}">
-                                        {{ profile.github_username }}</a></h1>
-                        <p class="text-lg text-gray-600 mt-2">Analytical Developer Portfolio</p>
-                </header>
+<body class="bg-[#0f1115] text-[#e5e7eb] min-h-screen font-sans antialiased">
+        <div class="max-w-6xl mx-auto px-8 py-16">
+                <header class="mb-16 border-b border-[#23262d] pb-8">
+                        <h1 class="text-4xl font-semibold tracking-tight text-white">
+                                <a href="https://github.com/{{ profile.github_username }}"
+                                        class="hover:text-gray-300 transition-colors">
+                                        {{ profile.github_username }}
+                                </a>
+                        </h1>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                        <div class="bg-white p-6 rounded-2xl 
-                                shadow-sm border border-gray-100 flex flex-col justify-center items-center">
-                                <h3 class="text-sm font-bold 
-                                text-gray-700 uppercase tracking-wide mb-4">Core Tech Used</h3>
+                        <p class="mt-3 text-sm uppercase tracking-[0.18em] text-gray-500">
+                                Developer Portfolio
+                        </p>
+                </header>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+                        <div class="bg-[#16181d] border border-[#262a33] rounded-xl p-6 h-fit">
+
+                                <h3 class="text-xs font-medium uppercase tracking-widest text-gray-500 mb-6">
+                                        Core Technologies
+                                </h3>
+
                                 <div class="w-full">
                                         <canvas id="languagesChart"></canvas>
                                 </div>
                         </div>
+                        <div class="lg:col-span-2">
 
-                        <div class="md:col-span-2 space-y-6">
-                                <h3 class="text-lg font-bold text-gray-800">Featured System Foundations</h3>
-                                <div class="grid grid-cols-1 gap-4">
+                                <h3 class="text-xs font-medium uppercase tracking-widest text-gray-500 mb-6">
+                                        Featured Repositories
+                                </h3>
+
+                                <div class="space-y-4">
+
                                         {% for repo in featuredrepos %}
-                                        <div class="bg-yellow-50 p-10 rounded-xl shadow-sm border-2 border-gray-100">
-                                                <div class="flex justify-around items-start">
-                                                        <h4 class="text-xl font-bold text-gray-900">
-                                                                <a href="{{ repo.html_url }}" target="_blank"
-                                                                        class="hover:text-blue-600 transition">
-                                                                        {{ repo.name }}
-                                                                </a>
-                                                        </h4>
+                                        <div
+                                                class="bg-[#16181d] border border-[#262a33] rounded-xl p-6 hover:border-[#3b4252] transition-colors duration-200">
 
+                                                <div class="flex items-center justify-between gap-4 flex-wrap">
 
-                                                        <h4 class="text-xl font-bold text-gray-900">
-                                                                <a href="{{ repo.html_url }}" target="_blank"
-                                                                        class="hover:text-blue-600 transition">
-                                                                        {{ repo.repo_name }} </a>
-                                                        </h4>
+                                                        <div>
+                                                                <h4 class="text-lg font-medium text-white">
+                                                                        <a href="{{ repo.html_url }}" target="_blank"
+                                                                                class="hover:text-gray-300 transition-colors">
+                                                                                {{ repo.name }}
+                                                                        </a>
+                                                                </h4>
+
+                                                                {% if repo.repo_name %}
+                                                                <p class="text-sm text-gray-500 mt-1">
+                                                                        {{ repo.repo_name }}
+                                                                </p>
+                                                                {% endif %}
+                                                        </div>
+
                                                         <span
-                                                                class="bg-green-50 text-red-700 text-xs px-2 py-1 rounded-full font-bold">
-                                                                {{ repo.language }} </span>
+                                                                class="px-3 py-1 text-xs font-medium text-gray-300 border border-[#313641] rounded-md">
+                                                                {{ repo.language }}
+                                                        </span>
+
                                                 </div>
-                                                <p class="text-gray-800 mt-2 text-sm">{{ repo.description }}</p>
+
+                                                <p class="mt-4 text-sm leading-6 text-gray-400">
+                                                        {{ repo.description }}
+                                                </p>
+
                                         </div>
+
                                         {% empty %}
-                                        <p class="text-gray-400 italic">No pinned projects specified yet.</p>
+                                        <div class="bg-[#16181d] border border-[#262a33] rounded-xl p-6">
+                                                <p class="text-gray-500 italic">
+                                                        No pinned projects specified yet.
+                                                </p>
+                                        </div>
                                         {% endfor %}
+
                                 </div>
                         </div>
                 </div>
@@ -64,16 +94,20 @@
 
         <script>
                 const ctx = document.getElementById('languagesChart').getContext('2d');
+
                 const langData = JSON.parse(
                         document.getElementById('languages-data').textContent || '{}'
                 );
 
                 if (Object.keys(langData).length === 0) {
-                        ctx.font = "14px sans-serif";
-                        ctx.fillStyle = "#9CA3AF";
+
+                        ctx.font = "14px Inter, sans-serif";
+                        ctx.fillStyle = "#6b7280";
                         ctx.textAlign = "center";
                         ctx.fillText("No language telemetry available", 150, 75);
+
                 } else {
+
                         const labels = Object.keys(langData);
 
                         const colorPalette = [
@@ -105,10 +139,8 @@
                                 }
 
                                 const hue = (index * 137.508) % 360;
-                                const saturation = index % 2 ? 85 : 65;
-                                const lightness = index % 2 ? 45 : 60;
 
-                                return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+                                return `hsl(${hue}, 35%, 55%)`;
                         });
 
                         new Chart(ctx, {
@@ -123,11 +155,17 @@
                                 },
                                 options: {
                                         responsive: true,
+
+                                        cutout: '68%',
+
                                         plugins: {
                                                 legend: {
                                                         position: 'bottom',
+
                                                         labels: {
-                                                                boxWidth: 12,
+                                                                color: '#9ca3af',
+                                                                boxWidth: 10,
+                                                                padding: 16,
                                                                 font: {
                                                                         size: 11
                                                                 }
@@ -138,6 +176,7 @@
                         });
                 }
         </script>
+
 </body>
 
 </html>
