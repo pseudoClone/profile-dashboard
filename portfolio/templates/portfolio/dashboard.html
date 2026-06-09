@@ -42,8 +42,7 @@
                                                 <p class="font-semibold text-gray-900">{{ r.name }}</p>
                                                 <p class="text-sm text-gray-500">{{ r.desc }}</p>
                                                 <span
-                                                        class="inline-block mt-1 bg-gray-100 text-gray-700 text-xs px-2 py-0.5 rounded font-mono">{{
-                                                        r.lang }}</span>
+                                                        class="inline-block mt-1 bg-gray-100 text-gray-700 text-xs px-2 py-0.5 rounded font-mono">{{r.lang}}</span>
                                         </div>
                                         <form method="POST" action="{% url 'toggle_featured' %}">
                                                 {% csrf_token %}
