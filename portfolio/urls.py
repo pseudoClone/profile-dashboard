@@ -8,4 +8,5 @@ urlpatterns = [
         path('dashboard/', DashboardView.as_view(), name='dashboard'),
         path('dashboard/toggle/', ToggleFeaturedRepoView.as_view(), name='toggle_featured'),
         path('@<str:username>/', PublicPortfolioView.as_view(), name='public_portfolio'),
+        # Catch props
 ]
