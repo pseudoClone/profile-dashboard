@@ -1,3 +1,80 @@
-from django.shortcuts import render
+from typing import Any
+from django.http import HttpRequest
+from django.http.response import HttpResponse as HttpResponse
+from django.shortcuts import render, redirect, get_object_or_404
+from django.views.generic import TemplateView, DetailView, View
+from django.contrib.auth.mixins import LoginRequiredMixin
+from .models import Profile, FeaturedRepository
+from .services import GitHubService
 
-# Create your views here.
+class HomeView(TemplateView):
+        template_name = 'portfolio/home.html'
+
+        def dispatch(self, request, *args, **kwargs):
+                if(request.user.is_authenticated):
+                        return redirect("dashboard")
+                return super().dispatch(request, *args, **kwargs)
+
+class DashboardView(LoginRequiredMixin, TemplateView):
+        template_name = "portfolio/dashboard.html"
+
+        def get_context_data(self, request, *args, **kwargs):
+                context = super().get_context_data(**kwargs)
+                profile, created = Profile.objects.get_or_create(
+                        user = self.request.user,
+                        defaults={'github_username': self.request.user.username}
+                )
+                analytics = GitHubService.fetch_github_analytics(self.request.user, profile.github_username)
+
+                context['profile'] = profile
+                context['analytics'] = analytics
+                context['featured_repos'] = profile.featured_repos.all()
+                return context
+        
+class ToggleFeaturedRepoView(LoginRequiredMixin, View):
+    def post(self, request, *args, **kwargs):
+        profile = request.user.portfolio_profile
+        repo_id = request.POST.get('repo_id')
+        repo_name = request.POST.get('repo_name')
+        repo_lang = request.POST.get('repo_lang')
+        repo_url = request.POST.get('repo_url')
+        repo_desc = request.POST.get('repo_desc')
+
+        existing = FeaturedRepository.objects.filter(profile=profile, github_id=repo_id)
+        
+        if existing.exists():
+            existing.delete() # If its already pinned unpin it
+        else:
+            #upto 6 pins
+            if profile.featured_repos.count() < 6:
+                FeaturedRepository.objects.create(
+                    profile=profile,
+                    github_id=repo_id,
+                    repo_name=repo_name,
+                    language=repo_lang,
+                    html_url=repo_url,
+                    description=repo_desc
+                )
+        return redirect('dashboard')
+
+class PublicPortfolioView(DetailView):
+    model = Profile
+
+    template_name = "portfolio/public_portfolio.html"
+
+    context_object_name = "profile"
+    slug_field = "github_username"
+    slug_url_kwarg = "username"
+
+    def get_queryset(self):
+        return Profile.objects.filter(is_public=True)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        profile = self.get_object()
+        
+        analytics = GitHubService.fetch_github_analytics(None, profile.github_username)
+        
+        context['analytics'] = analytics
+        context['featured_repos'] = profile.featured_repos.all()
+        return context
