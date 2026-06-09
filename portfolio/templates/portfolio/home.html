@@ -9,12 +9,12 @@
 </head>
 
 <body class="bg-gray-900 text-gray-100 flex items-center justify-center min-h-screen">
-        <div class="text-center max-w-md p-8 bg-gray-800 rounded-xl shadow-2xl border border-gray-700">
-                <h1 class="text-4xl font-extrabold text-blue-500 mb-4">GitHub Stats</h1>
-                <p class="text-gray-400 mb-8">Get your analytics from GitHub here.</p>
+        <div class="text-center p-10 bg-blue-100 rounded-xl">
+                <h1 class="text-3xl font-bold text-gray-900 mb-4">GitHub Stats</h1>
+                <p class="text-gray-900 mb-4">Login to get your analytics</p>
                 {% load socialaccount %}
                 <a href="{% provider_login_url 'github' %}"
-                        class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-6 rounded-lg shadow transition duration-200">
+                        class="underline hover:bg-gray-900 hover:text-white text-gray-900 font-bold px-2 py-2 rounded-lg">
                         Continue with GitHub
                 </a>
         </div>
