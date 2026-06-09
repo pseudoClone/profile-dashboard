@@ -5,16 +5,15 @@
         <meta charset="UTF-8">
         <title>Creator Dashboard</title>
         <script src="https://cdn.tailwindcss.com"></script>
-        <!-- Cant bother to decouple tailwindcss with this. Just using cdn for quick proof of concept -->
 </head>
 
 <body class="bg-gray-100 text-gray-800 min-h-screen p-6">
         <div class="max-w-5xl mx-auto">
                 <header class="flex justify-between items-center mb-8 bg-white p-6 rounded-xl shadow-sm">
                         <div>
-                                <h1 class="text-2xl font-bold">Welcome, {{ request.user.username }}</h1>
-                                <a href="{% url 'public_portfolio' username=profile.github_username %}"
-                                        class="text-blue-600 hover:underline text-sm" target="_blank">
+                                <h1 class="text-2xl font-bold">Welcome, {{ profile.github_username }}</h1>
+                                <a href="/@{{ profile.github_username }}/" class="text-blue-600 hover:underline text-sm"
+                                        target="_blank">
                                         View Live Profile: @{{ profile.github_username }}
                                 </a>
                         </div>
