@@ -18,7 +18,7 @@ class HomeView(TemplateView):
 class DashboardView(LoginRequiredMixin, TemplateView):
         template_name = "portfolio/dashboard.html"
 
-        def get_context_data(self, request, *args, **kwargs):
+        def get_context_data(self, **kwargs):
                 context = super().get_context_data(**kwargs)
                 profile, created = Profile.objects.get_or_create(
                         user = self.request.user,
@@ -28,7 +28,7 @@ class DashboardView(LoginRequiredMixin, TemplateView):
 
                 context['profile'] = profile
                 context['analytics'] = analytics
-                context['featured_repos'] = profile.featured_repos.all()
+                context['featuredrepos'] = profile.featuredrepos.all()
                 return context
         
 class ToggleFeaturedRepoView(LoginRequiredMixin, View):
@@ -46,7 +46,7 @@ class ToggleFeaturedRepoView(LoginRequiredMixin, View):
             existing.delete() # If its already pinned unpin it
         else:
             #upto 6 pins
-            if profile.featured_repos.count() < 6:
+            if profile.featuredrepos.count() < 6:
                 FeaturedRepository.objects.create(
                     profile=profile,
                     github_id=repo_id,
@@ -76,5 +76,5 @@ class PublicPortfolioView(DetailView):
         analytics = GitHubService.fetch_github_analytics(None, profile.github_username)
         
         context['analytics'] = analytics
-        context['featured_repos'] = profile.featured_repos.all()
+        context['featuredrepos'] = profile.featuredrepos.all()
         return context
